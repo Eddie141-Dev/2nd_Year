@@ -126,11 +126,6 @@ def insertion_sort(scores):
 
     return arr
 
-def index_element(scores):
-    arr = scores.copy()
-    n = len(arr)
-
-
 def main():
     print("STUDENT QUIZ SCORE SORTING SYSTEM")
     scores = input_scores()
