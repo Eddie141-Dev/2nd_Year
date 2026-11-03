@@ -126,6 +126,10 @@ def insertion_sort(scores):
 
     return arr
 
+def index_element(scores):
+    arr = scores.copy()
+    n = len(arr)
+
 
 def main():
     print("STUDENT QUIZ SCORE SORTING SYSTEM")
@@ -136,41 +140,53 @@ def main():
         print("\n[1] Bubble Sort")
         print("[2] Selection Sort")
         print("[3] Insertion Sort")
-        print("[4] Compare All Algorithms")
-        print("[5] Exit")
+        print("[4] Search for a Score")
+        print("[5] Compare All Algorithms")
+        print("[6] Exit")
 
         choice = input("Choose an option: ")
+        if choice.isdigit():
 
-        if choice == "1":
-            result = bubble_sort(scores)
-            print("Sorted Scores:", result)
+            if choice == "1":
+                result = bubble_sort(scores)
+                print("Sorted Scores:", result)
 
-        if choice == "2":
-            result = selection_sort(scores)
-            print("Sorted Scores:", result)
+            if choice == "2":
+                result = selection_sort(scores)
+                print("Sorted Scores:", result)
 
-        if choice == "3":
-            result = insertion_sort(scores)
-            print("Sorted Scores:", result)
+            if choice == "3":
+                result = insertion_sort(scores)
+                print("Sorted Scores:", result)
 
-        if choice == "4":
-            bubble = bubble_sort(scores)
-            selection = selection_sort(scores)
-            insertion = insertion_sort(scores)
+            if choice == "4":
+                find = float(input("Enter a score to search: "))
+                found = scores.index(find)
+                if find in scores:
+                    print("Score Found!")
+                    print(f"Score: {find}")
+                    print(f"Position: {found}")
+                else:
+                    print("Score not found, try again.")
 
-            print("\n--- COMPARISON RESULTS ---")
-            print("Bubble Sort: ", bubble)
-            print("Selection Sort:", selection)
-            print("Insertion Sort:", insertion)
+            if choice == "5":
+                bubble = bubble_sort(scores)
+                selection = selection_sort(scores)
+                insertion = insertion_sort(scores)
 
-            if bubble == selection == insertion:
-                print("All algorithms produced the same result.")
-            else:
-                print("Results differ. Check your implementations.")
+                print("\n--- COMPARISON RESULTS ---")
+                print("Bubble Sort: ", bubble)
+                print("Selection Sort:", selection)
+                print("Insertion Sort:", insertion)
 
-        if choice == "5":
-            print("Program terminated.")
-            break
+                if bubble == selection == insertion:
+                    print("All algorithms produced the same result.")
+                else:
+                    print("Results differ. Check your implementations.")
+
+            if choice == "6":
+                print("Program terminated.")
+                break
 
         else:
             print("Invalid choice! Select 1 to 5.")
