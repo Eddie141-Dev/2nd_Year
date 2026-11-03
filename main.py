@@ -1,272 +1,180 @@
-import customtkinter as ctk
-from tkinter import Canvas
-from collections import deque
+# # Linear Sort
+# numbers = [5, 3, 8, 1, 2, 10, 7]
 
-ctk.set_appearance_mode("light")
-ctk.set_default_color_theme("blue")
+# n = len(numbers)
+
+# for i in range(n - 1):
+#     print("Pass", i + 1)
+
+#     for j in range(n - 1 - i):
+#         if numbers[j] > numbers[j + 1]:
+#             numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
+
+#     print(numbers)
+
+# print("Sorted List:", numbers)
+
+# # Selection Sort
+# numbers = [5, 3, 8, 1, 2, 7, 10]
+
+# n = len(numbers)
+
+# for i in range(n -1):
+#     min_index = i
+
+#     for j in range(i + 1, n):
+#         if numbers[j] < numbers[min_index]:
+#             min_index = j
+
+#     numbers[i], numbers[min_index] = numbers[min_index], numbers[i]
+
+#     print("Pass", i + 1, ":", numbers)
+
+# print("Sorted List", numbers)
+
+# # Insertion Sort
+# numbers = [5, 3, 8, 1, 2, 7, 10]
+
+# n = len(numbers)
+
+# for i in range(1, n):
+#     key = numbers[i]
+#     j = i - 1
+
+#     while j >= 0 and numbers[j] > key:
+#         numbers[j + 1] = numbers[j]
+#         j -= 1
+
+#     numbers[j + 1] = key
+
+#     print("Pass", i, ":", numbers)
+
+# print("Sorted List", numbers)
+def input_scores():
+    scores = []
+
+    for i in range(5):
+        while True:
+            try:
+                score = float(input(f"Enter quiz score {i + 1}: "))
+
+                if 0 <= score <= 100:
+                    scores.append(score)
+                    break
+                else:
+                    print("Score must be from 0 to 100.")
+
+            except ValueError:
+                print("Invalid input! Enter a number.")
+
+    return scores
 
 
-class Node:
-    def __init__(self, value):
-        self.value = value
-        self.left = None
-        self.right = None
+def bubble_sort(scores):
+    arr = scores.copy()
+    n = len(arr)
+
+    print("\n--- BUBBLE SORT ---")
+
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+        print(f"Pass {i + 1}: {arr}")
+
+    return arr
 
 
-class BinaryTreeApp(ctk.CTk):
-    def __init__(self):
-        super().__init__()
+def selection_sort(scores):
+    arr = scores.copy()
+    n = len(arr)
 
-        self.title("Binary Tree Visualizer")
-        self.geometry("800x650")
+    print("\n--- SELECTION SORT ---")
 
+    for i in range(n - 1):
+        min_index = i
 
-        self.root_node = Node("A")
-        self.root_node.left = Node("B")
-        self.root_node.right = Node("C")
-        self.root_node.left.left = Node("D")
-        self.root_node.left.right = Node("E")
-        self.root_node.right.left = Node("F")
-        self.root_node.right.right = Node("G")
-        self.root_node.left.left.left = Node("H")
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_index]:
+                min_index = j
 
-        self.order = []
-        self.visited = []
+        arr[i], arr[min_index] = arr[min_index], arr[i]
 
-        title = ctk.CTkLabel(
-        self, text="Binary Tree Traversal",
-        font=ctk.CTkFont(size=24, weight="bold")
-        )
-        title.pack(pady=12)
+    print(f"Pass {i + 1}: {arr}")
 
-        self.canvas = Canvas(
-        self, width=760, height=350,
-        bg="white", highlightthickness=1,
-        highlightbackground="#cccccc"
-        )
-        self.canvas.pack(padx=15, pady=8, fill="both", expand=True)
-
-        buttons = ctk.CTkFrame(self)
-        buttons.pack(padx=15, pady=8, fill="x")
+    return arr
 
 
-        ctk.CTkButton(
-        buttons, text="Preorder",
-        command=lambda: self.choose_order("preorder")
-        ).pack(side="left", padx=5, pady=10, expand=True)
+def insertion_sort(scores):
+    arr = scores.copy()
+    n = len(arr)
 
-        ctk.CTkButton(
-        buttons, text="Inorder",
-        command=lambda: self.choose_order("inorder")
-        ).pack(side="left", padx=5, pady=10, expand=True)
+    print("\n--- INSERTION SORT ---")
 
-        ctk.CTkButton(
-        buttons, text="Postorder",
-        command=lambda: self.choose_order("postorder")
-        ).pack(side="left", padx=5, pady=10, expand=True)
+    for i in range(1, n):
+        key = arr[i]
+        j = i - 1
 
-        ctk.CTkButton(
-        buttons, text="Level-order",
-        command=lambda: self.choose_order("level")
-        ).pack(side="left", padx=5, pady=10, expand=True)
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
 
-        actions = ctk.CTkFrame(self, fg_color="transparent")
-        actions.pack(pady=5)
+        arr[j + 1] = key
 
-        ctk.CTkButton(
-        actions, text="Next Step",
-        command=self.next_step, width=130
-        ).pack(side="left", padx=6)
+    print(f"Pass {i}: {arr}")
 
-        ctk.CTkButton(
-        actions, text="Reset",
-        command=self.reset, width=100,
-        fg_color="gray"
-        ).pack(side="left", padx=6)
+    return arr
 
-        ctk.CTkButton(
-        actions, text="Count Nodes",
-        command=self.show_node_count, width=120,
-        fg_color="#1f538d"
-        ).pack(side="left", padx=6)
 
-        self.node_count_label = ctk.CTkLabel(
-            self, text="Total Nodes in Tree: —",
-            font=ctk.CTkFont(size=14, weight="bold"),
-            text_color="#1f538d"
-        )
-        self.node_count_label.pack(pady=2)
+def main():
+    print("STUDENT QUIZ SCORE SORTING SYSTEM")
+    scores = input_scores()
 
-        self.status = ctk.CTkLabel(
-        self, text="Choose a traversal method.",
-        font=ctk.CTkFont(size=15)
-        )
-        self.status.pack(pady=5)
+    while True:
+        print("\nOriginal Scores:", scores)
+        print("\n[1] Bubble Sort")
+        print("[2] Selection Sort")
+        print("[3] Insertion Sort")
+        print("[4] Compare All Algorithms")
+        print("[5] Exit")
 
-        self.sequence = ctk.CTkLabel(
-        self, text="Visited nodes: —",
-        font=ctk.CTkFont(size=15, weight="bold"),
-        wraplength=750
-        )
-        self.sequence.pack(pady=(0, 12))
+        choice = input("Choose an option: ")
 
-        self.draw_tree()
+        if choice == "1":
+            result = bubble_sort(scores)
+            print("Sorted Scores:", result)
 
-    def count_nodes(self):
-        if not self.root_node:
-            return 0
-        
-        count = 0
-        queue = deque([self.root_node])
-        
-        while queue:
-            node = queue.popleft()
-            count += 1
-            
-            if node.left:
-                queue.append(node.left)
-            if node.right:
-                queue.append(node.right)
-                
-        return count
+        if choice == "2":
+            result = selection_sort(scores)
+            print("Sorted Scores:", result)
 
-    def show_node_count(self):
-        total = self.count_nodes()
-        self.node_count_label.configure(text=f"Total Nodes in Tree: {total}")
-        self.status.configure(text=f"Calculated node count: {total} nodes found.")
+        if choice == "3":
+            result = insertion_sort(scores)
+            print("Sorted Scores:", result)
 
-    def draw_tree(self):
-        self.canvas.delete("all")
+        if choice == "4":
+            bubble = bubble_sort(scores)
+            selection = selection_sort(scores)
+            insertion = insertion_sort(scores)
 
-        # Node positions
-        positions = {
-        "A": (380, 55),
-        "B": (250, 150),
-        "C": (510, 150),
-        "D": (180, 250),
-        "E": (320, 250),
-        "F": (440, 250),
-        "G": (580, 250),
-        "H": (120, 340)
-        }
+            print("\n--- COMPARISON RESULTS ---")
+            print("Bubble Sort: ", bubble)
+            print("Selection Sort:", selection)
+            print("Insertion Sort:", insertion)
 
-        # Draw connecting lines first
-        edges = [
-        ("A", "B"), ("A", "C"),
-        ("B", "D"), ("D", "H"),
-        ("B", "E"), ("C", "F"), 
-        ("C", "G")
-        ]
-
-        for parent, child in edges:
-            x1, y1 = positions[parent]
-            x2, y2 = positions[child]
-            self.canvas.create_line(x1, y1, x2, y2, width=3, fill="#777777")
-
-        # Draw the nodes
-        for value, (x, y) in positions.items():
-            if value in self.visited:
-                color = "#2EAD68"
+            if bubble == selection == insertion:
+                print("All algorithms produced the same result.")
             else:
-                color = "#CFE5FF"
+                print("Results differ. Check your implementations.")
 
-            self.canvas.create_oval(
-            x - 25, y - 25, x + 25, y + 25,
-            fill=color, outline="#2766A5", width=2
-            )
-            self.canvas.create_text(
-            x, y, text=value,
-            font=("Arial", 16, "bold"),
-            fill="#123456" if value not in self.visited else "white"
-            )
+        if choice == "5":
+            print("Program terminated.")
+            break
 
-    def preorder(self, node, result):
-        if node is None:
-            return
-        result.append(node.value)
-        self.preorder(node.left, result)
-        self.preorder(node.right, result)
-
-    def inorder(self, node, result):
-        if node is None:
-            return
-        self.inorder(node.left, result)
-        result.append(node.value)
-        self.inorder(node.right, result)
-
-    def postorder(self, node, result):
-        if node is None:
-            return
-        self.postorder(node.left, result)
-        self.postorder(node.right, result)
-        result.append(node.value)
-
-    def level_order(self):
-        result = []
-        queue = deque([self.root_node])
-
-        while queue:
-            node = queue.popleft()
-            result.append(node.value)
-
-            if node.left:
-                queue.append(node.left)
-            if node.right:
-                queue.append(node.right)
-
-        return result
-
-    def choose_order(self, method):
-        result = []
-
-        if method == "preorder":
-            self.preorder(self.root_node, result)
-        elif method == "inorder":
-            self.inorder(self.root_node, result)
-        elif method == "postorder":
-            self.postorder(self.root_node, result)
         else:
-            result = self.level_order()
-
-        self.order = result
-        self.visited = []
-        self.status.configure(
-        text=f"Traversal order: {' → '.join(self.order)}"
-        )
-        self.sequence.configure(text="Visited nodes: —")
-        self.draw_tree()
-
-    def next_step(self):
-        if not self.order:
-            self.status.configure(text="Choose a traversal method first.")
-            return
-
-        if len(self.visited) == len(self.order):
-            self.status.configure(text="Traversal complete! Choose another method or Reset.")
-            return
-
-        next_value = self.order[len(self.visited)]
-        self.visited.append(next_value)
-
-        self.sequence.configure(
-        text="Visited nodes: " + " → ".join(self.visited)
-        )
-
-        if len(self.visited) == len(self.order):
-            self.status.configure(text=f"Visited {next_value}. Traversal complete!")
-        else:
-            self.status.configure(text=f"Visited node: {next_value}")
-
-        self.draw_tree()
-
-    def reset(self):
-        self.order = []
-        self.visited = []
-        self.status.configure(text="Choose a traversal method.")
-        self.sequence.configure(text="Visited nodes: —")
-        self.draw_tree()
+            print("Invalid choice! Select 1 to 5.")
 
 
 if __name__ == "__main__":
-    app = BinaryTreeApp()
-    app.mainloop()
+    main()
