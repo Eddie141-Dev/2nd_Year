@@ -1,6 +1,10 @@
 print("\nArray\n")
 student_list = ['Cenon','Bautista','Miral','Lumanlan','Balon']
-print(f"Section: BSIT - SE - 2A: {student_list}")
+print(f"Section: BSIT - SE - 2A:")
+for i in student_list:
+    print(i)
+print("\nRuntime Analysis\n")
+print("This array runs at Linear or O(n) Time Complexity")
 
 print("\nLinked List\n")
 class Node:
@@ -108,6 +112,52 @@ my_list.delete(40)
 print("\nLinked List after deleting 40:")
 my_list.display()
 
+print("\nExpress Convertion\n")
+def prec(c):
+    if c == '^':
+        return 3
+    elif c == '/' or c == '*':
+        return 2
+    elif c == '+' or c == '-':
+        return 1
+    else:
+        return -1
+
+def isRightAssociative(c):
+    return c == '^'
+
+def infixToPostfix(s):
+    st = []
+    res = []
+
+    for c in s:
+        if ('a' <= c <= 'z') or ('A' <= c <= 'Z') or ('0' <= c <= '9'):
+            res.append(c)
+
+        elif c == '(':
+            st.append('(')
+
+        elif c == ')':
+            while st and st[-1] != '(':
+                res.append(st.pop())
+            st.pop()
+
+        else:
+            while st and st[-1] != '(' and \
+                (prec(st[-1]) > prec(c) or (prec(st[-1]) == prec(c) \
+                                    and not isRightAssociative(c))):
+                res.append(st.pop())
+            st.append(c)
+
+    while st:
+        res.append(st.pop())
+
+    return ''.join(res)
+
+if __name__ == '__main__':
+    exp = "a*(b+c)/d"
+    print(infixToPostfix(exp))
+
 print("\nStack\n")
 class Node:
     def __init__(self, data):
@@ -195,8 +245,3 @@ while True:
       break
   else:
     print("Not a valid number or out of range")
-
-print("\nExpress Convertion\n")
-pass
-
-print("\nRuntime Analysis\n")
